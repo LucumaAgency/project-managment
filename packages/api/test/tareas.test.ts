@@ -187,6 +187,21 @@ describe('mover', () => {
     expect(await prismaAdmin.event.count({ where: { recordingId: b.id, action: 'moved' } })).toBe(1);
   });
 
+  it('las listas se ordenan entre sí (poner primera, subir, bajar)', async () => {
+    const titulos = async () =>
+      (await member.get(`/proyectos/${projectId}/tareas`)).json.listas.map((x: { title: string }) => x.title).filter((t: string) => t.startsWith('Orden'));
+    const x = await lista('Orden X');
+    const y = await lista('Orden Y');
+    const z = await lista('Orden Z');
+    expect(await titulos()).toEqual(['Orden X', 'Orden Y', 'Orden Z']);
+    await member.post(`/elementos/${z}/mover`, { despuesDe: null }); // poner primera
+    expect((await titulos())[0]).toBe('Orden Z');
+    await member.post(`/elementos/${z}/mover`, { despuesDe: y }); // bajar hasta después de Y
+    expect(await titulos()).toEqual(['Orden X', 'Orden Y', 'Orden Z']);
+    await member.post(`/elementos/${x}/mover`, { despuesDe: y }); // X baja un lugar
+    expect(await titulos()).toEqual(['Orden Y', 'Orden X', 'Orden Z']);
+  });
+
   it('muchas inserciones en el mismo hueco renumeran sin perder el orden', async () => {
     const l = await lista('Hueco');
     const a = await tarea(l, { title: 'a' });

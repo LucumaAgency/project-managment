@@ -948,6 +948,10 @@ auditoría del cliente (D-55); suite completa 357 en verde. Recorrido en el nave
 390 px) sin errores. **Con migración**: desplegar = Git → Desplegar → NPM install → `run prisma:deploy`
 → Reiniciar (hay dependencia nueva: `markdown-it`).
 
+### 2026-11-28 · Ordenar listas de tareas (D-83)
+
+Menú de cada lista con **Poner primera**, **Subir lista** y **Bajar lista** (solo web, `paginas/Tareas.tsx`), sobre la ruta genérica de mover. Test nuevo en `tareas.test.ts` (15 en verde). **Sin migración**: desplegar = Git → Desplegar → Reiniciar.
+
 ## Para confirmar
 
 Decisiones que tomé con un criterio por defecto para no frenar el avance. Se pueden cambiar;

@@ -160,10 +160,13 @@ export default function Tareas() {
         </div>
       )}
 
-      {datos.listas.map((l) => (
+      {datos.listas.map((l, i, todas) => (
         <Lista
           key={l.id}
           lista={l}
+          onSubir={i > 0 ? () => accion(() => api(`/elementos/${l.id}/mover`, { body: { despuesDe: i >= 2 ? todas[i - 2].id : null } })) : undefined}
+          onBajar={i < todas.length - 1 ? () => accion(() => api(`/elementos/${l.id}/mover`, { body: { despuesDe: todas[i + 1].id } })) : undefined}
+          onAlInicio={i > 0 ? () => accion(() => api(`/elementos/${l.id}/mover`, { body: { despuesDe: null } })) : undefined}
           esCliente={esCliente(yo.rol)}
           puedeCompletar={puedeCompletar}
           sobre={sobre}
@@ -242,6 +245,10 @@ interface PropsLista {
   /** Solo dueño y admin. */
   onGuardarPlantilla?: (nombre: string) => void;
   onTablero: (enabled: boolean) => void;
+  /** Ordenar las listas del proyecto (undefined si ya está en ese extremo). */
+  onSubir?: () => void;
+  onBajar?: () => void;
+  onAlInicio?: () => void;
   onCambio: () => void;
   onError: (m: string | null) => void;
   onArrastrar: (t: Tarea) => void;
@@ -259,6 +266,7 @@ function Lista(p: PropsLista) {
   const abiertas = lista.tareas.filter((t) => !t.completedAt);
   const hechas = lista.tareas.filter((t) => t.completedAt).sort((a, b) => (b.completedAt! > a.completedAt! ? 1 : -1));
   const total = lista.tareas.length;
+  const ordenar = lista.permisos.mover && (p.onSubir || p.onBajar);
 
   async function agregar(e: FormEvent) {
     e.preventDefault();
@@ -290,7 +298,7 @@ function Lista(p: PropsLista) {
             {!p.esCliente && lista.visibleToClients && <span className="chip chip-verde" style={{ marginLeft: 8 }}><Icono nombre="ojo" tam={12} />Visible para el cliente</span>}
           </div>
         </div>
-        {(lista.permisos.editar || lista.permisos.papelera || lista.permisos.visibilidad || p.onGuardarPlantilla) && (
+        {(lista.permisos.editar || lista.permisos.papelera || lista.permisos.visibilidad || p.onGuardarPlantilla || ordenar) && (
           <div className="menu-acciones">
             <button type="button" className="btn btn-sec btn-chico" aria-label={`Acciones de ${lista.title}`} onClick={() => setMenu((v) => !v)}>
               <Icono nombre="puntos" tam={16} />
@@ -300,6 +308,21 @@ function Lista(p: PropsLista) {
                 {lista.permisos.editar && (
                   <button type="button" role="menuitem" onClick={() => { setMenu(false); const t = window.prompt('Nombre de la lista', lista.title); if (t?.trim()) p.onRenombrar(t.trim()); }}>
                     <Icono nombre="editar" tam={16} />Renombrar
+                  </button>
+                )}
+                {ordenar && p.onAlInicio && (
+                  <button type="button" role="menuitem" onClick={() => { setMenu(false); p.onAlInicio!(); }}>
+                    <Icono nombre="subirFlecha" tam={16} />Poner primera
+                  </button>
+                )}
+                {ordenar && p.onSubir && (
+                  <button type="button" role="menuitem" onClick={() => { setMenu(false); p.onSubir!(); }}>
+                    <Icono nombre="subirFlecha" tam={16} />Subir lista
+                  </button>
+                )}
+                {ordenar && p.onBajar && (
+                  <button type="button" role="menuitem" onClick={() => { setMenu(false); p.onBajar!(); }}>
+                    <Icono nombre="bajarFlecha" tam={16} />Bajar lista
                   </button>
                 )}
                 {lista.permisos.visibilidad && (
