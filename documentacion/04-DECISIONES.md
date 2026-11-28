@@ -626,3 +626,6 @@ el primer `# título` como nombre. En el ZIP de exportación va como `.md`. Bot:
 reemplaza el texto si ya hay uno con el mismo nombre en el mismo lugar, para republicar
 documentación sin duplicarla. Subir un `.md` por "Subir archivos" sigue siendo un archivo común.
 
+**D-83 · Ordenar las listas de tareas** (2026-11-28, pedido del usuario)
+En el menú (⋯) de cada lista: **Poner primera**, **Subir lista** y **Bajar lista**. Sin migración ni ruta nueva: usa `POST /elementos/:id/mover` con `despuesDe` (las listas ya se ordenaban por `position`). Solo quien tiene `elemento.mover`; el cliente no reordena. Sin arrastrar listas por ahora (las tareas sí se arrastran).
+
